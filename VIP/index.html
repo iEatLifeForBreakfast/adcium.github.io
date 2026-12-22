@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Adcium VIP</title>
+  <link rel="icon" href="/favicon.ico" />
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #0f0f0f;
+      color: #ffffff;
+      font-family: system-ui, sans-serif;
+    }
+    #vip-gif {
+      display: none;
+      max-width: 90vw;
+      cursor: pointer;
+      border-radius: 8px;
+    }
+    #status {
+      margin-top: 14px;
+      font-size: 0.95rem;
+      color: #aaaaaa;
+    }
+  </style>
+</head>
+<body>
+  <img id="vip-gif" alt="VIP Combination" title="Click to copy link" />
+  <div id="status">Rolling your VIP...</div>
+
+  <script type="module">
+    import { GIFEncoder, quantize, applyPalette } from "https://cdn.jsdelivr.net/npm/gifenc@1.0.3/dist/gifenc.esm.js";
+
+    const vImages = [
+      "V 1.jpg",
+      "v 2.webp",
+      "v 3.avif",
+      "v 4.avif",
+      "v 5.jpg",
+      "v 6.jpg",
+      "v 7.jpg",
+      "V 8.webp",
+      "v 9.jpg",
+      "v 10.jpg"
+    ];
+
+    const iImages = [
+      "I 1.jpg",
+      "I 2.jpg",
+      "I 3.webp",
+      "I 4.jpg",
+      "I 5.webp",
+      "I 6.jpg",
+      "I 7.png",
+      "I 8.jpg",
+      "I 9.jpg",
+      "I 10.jpg"
+    ];
+
+    const pImages = [
+      "P 1.jpg",
+      "P 2.webp",
+      "P 3.png",
+      "P 4.webp",
+      "P 5.avif",
+      "p 6.jpg",
+      "P 7.jpg",
+      "P 8.png",
+      "P 9.jpg",
+      "P 10.jpg"
+    ];
+
+    const TILE_W = 200;
+    const TILE_H = 200;
+
+    const imgEl = document.getElementById("vip-gif");
+    const statusEl = document.getElementById("status");
+
+    const roll = () => Math.floor(Math.random() * 10) + 1;
+
+    const parseParam = (val) => {
+      const n = Number(val);
+      return Number.isInteger(n) && n >= 1 && n <= 10 ? n : null;
+    };
+
+    const loadImage = (filename) =>
+      new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => reject(new Error(filename));
+        img.src = encodeURIComponent(filename);
+      });
+
+    async function init() {
+      const params = new URLSearchParams(window.location.search);
+      const v = parseParam(params.get("v")) ?? roll();
+      const i = parseParam(params.get("i")) ?? roll();
+      const p = parseParam(params.get("p")) ?? roll();
+
+      const shareUrl = `${window.location.origin}${window.location.pathname}?v=${v}&i=${i}&p=${p}`;
+      window.history.replaceState({}, "", shareUrl);
+
+      const spinFrames = [];
+      for (let f = 0; f < 5; f++) {
+        spinFrames.push([
+          vImages[roll() - 1],
+          iImages[roll() - 1],
+          pImages[roll() - 1]
+        ]);
+      }
+      spinFrames.push([
+        vImages[v - 1],
+        iImages[i - 1],
+        pImages[p - 1]
+      ]);
+
+      const loadedFrames = await Promise.all(
+        spinFrames.map((trio) => Promise.all(trio.map(loadImage)))
+      );
+
+      const canvas = document.createElement("canvas");
+      canvas.width = TILE_W * 3;
+      canvas.height = TILE_H;
+      const ctx = canvas.getContext("2d", { willReadFrequently: true });
+
+      const gif = GIFEncoder();
+
+      loadedFrames.forEach(([imgV, imgI, imgP], idx) => {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(imgV, 0, 0, TILE_W, TILE_H);
+        ctx.drawImage(imgI, TILE_W, 0, TILE_W, TILE_H);
+        ctx.drawImage(imgP, TILE_W * 2, 0, TILE_W, TILE_H);
+
+        const { data } = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const palette = quantize(data, 256);
+        const index = applyPalette(data, palette);
+        const isFinal = idx === loadedFrames.length - 1;
+
+        gif.writeFrame(index, canvas.width, canvas.height, {
+          palette,
+          delay: isFinal ? 3000 : 120,
+          repeat: 0
+        });
+      });
+
+      gif.finish();
+
+      const blob = new Blob([gif.bytes()], { type: "image/gif" });
+      imgEl.src = URL.createObjectURL(blob);
+      imgEl.style.display = "block";
+      statusEl.textContent = "Click the GIF to copy your link";
+
+      imgEl.addEventListener("click", async () => {
+        await navigator.clipboard.writeText(shareUrl);
+        statusEl.textContent = "Link copied!";
+        setTimeout(() => {
+          statusEl.textContent = "Click the GIF to copy your link";
+        }, 2000);
+      });
+    }
+
+    init().catch((err) => {
+      statusEl.textContent = `Failed to load image: ${err.message}`;
+    });
+  </script>
+</body>
+</html>

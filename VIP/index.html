@@ -1,38 +1,272 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Adcium VIP</title>
-  <link rel="icon" href="/favicon.ico" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Adcium — VIP</title>
+
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+
+  <meta name="description" content="Roll your own randomly generated Adcium VIP combination.">
+
+  <meta property="og:title" content="Adcium.com — VIP">
+  <meta property="og:description" content="Roll your own randomly generated Adcium VIP combination.">
+  <meta property="og:image" content="https://adcium.com/open-graph.png">
+  <meta property="og:url" content="https://adcium.com/vip">
+  <meta property="og:type" content="website">
+
   <style>
-    body {
-      margin: 0;
+    @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500&display=swap');
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    .site {
+      background: #f5c800;
       min-height: 100vh;
+      font-family: 'DM Sans', sans-serif;
+      color: #111;
       display: flex;
       flex-direction: column;
+    }
+
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.25rem 2.5rem;
+      background: #111;
+      border-bottom: 4px solid #f5c800;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 30px;
+      letter-spacing: 4px;
+      color: #f5c800;
+      text-decoration: none;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #aaa;
+      text-decoration: none;
+      transition: color 0.15s;
+    }
+
+    .nav-links a:hover { color: #f5c800; }
+
+    .checker-stripe {
+      height: 44px;
+      background-image:
+        linear-gradient(45deg, #111 25%, transparent 25%, transparent 75%, #111 75%, #111),
+        linear-gradient(45deg, #111 25%, transparent 25%, transparent 75%, #111 75%, #111);
+      background-position: 0 0, 22px 22px;
+      background-size: 44px 44px;
+      background-color: #fff;
+    }
+
+    .page-header {
+      background: #111;
+      padding: 3.5rem 2.5rem 3rem;
+      text-align: center;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background: #f5c800;
+      color: #111;
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      margin-bottom: 1rem;
+    }
+
+    .page-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(44px, 7vw, 72px);
+      letter-spacing: 3px;
+      color: #f5f5f5;
+      line-height: 1;
+    }
+
+    .page-title .accent { color: #f5c800; }
+
+    .content-wrapper {
+      flex: 1;
+      display: flex;
       align-items: center;
       justify-content: center;
-      background: #0f0f0f;
-      color: #ffffff;
-      font-family: system-ui, sans-serif;
+      padding: 3.5rem 2.5rem;
     }
+
+    .vip-box {
+      background: #111;
+      color: #f5f5f5;
+      padding: 3rem 2.5rem;
+      text-align: center;
+      border-top: 4px solid #f5c800;
+      max-width: 720px;
+      width: 100%;
+      box-shadow: 8px 8px 0px rgba(17, 17, 17, 0.25);
+    }
+
+    .gif-frame {
+      display: inline-block;
+      border: 4px solid #f5c800;
+      background: #1a1a1a;
+      max-width: 100%;
+      min-height: 200px;
+      min-width: min(600px, 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto;
+    }
+
     #vip-gif {
       display: none;
-      max-width: 90vw;
+      width: 100%;
+      height: auto;
       cursor: pointer;
-      border-radius: 8px;
     }
+
     #status {
-      margin-top: 14px;
-      font-size: 0.95rem;
-      color: #aaaaaa;
+      margin-top: 1.25rem;
+      font-family: 'DM Mono', monospace;
+      font-size: 12px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: #aaa;
+    }
+
+    .controls {
+      display: none;
+      justify-content: center;
+      gap: 1.25rem;
+      margin-top: 2rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-block;
+      background: #f5c800;
+      color: #111;
+      font-family: 'DM Mono', monospace;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 1rem 2rem;
+      border: 2px solid #f5c800;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, transform 0.15s;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: #fff;
+      border-color: #fff;
+      transform: translateY(-2px);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: #f5f5f5;
+      border: 2px solid #444;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #f5c800;
+      color: #111;
+      border-color: #f5c800;
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    footer {
+      background: #111;
+      border-top: 4px solid #f5c800;
+      padding: 1.5rem 2.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .footer-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 18px;
+      letter-spacing: 4px;
+      color: #f5c800;
+    }
+
+    .footer-text {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      color: #444;
+      letter-spacing: 1px;
     }
   </style>
 </head>
 <body>
-  <img id="vip-gif" alt="VIP Combination" title="Click to copy link" />
-  <div id="status">Rolling your VIP...</div>
+  <div class="site">
+
+    <nav>
+      <a href="/" class="logo">ADCIUM</a>
+      <ul class="nav-links">
+        <li><a href="/music">Music</a></li>
+        <li><a href="/videos">Videos</a></li>
+        <li><a href="/gallery">Gallery</a></li>
+        <li><a href="/games">Games</a></li>
+        <li><a href="/people_i_like">People I Like</a></li>
+        <li><a href="/about">About</a></li>
+      </ul>
+    </nav>
+
+    <div class="checker-stripe"></div>
+
+    <div class="page-header">
+      <div class="hero-badge">Now rolling</div>
+      <h1 class="page-title">ADCIUM <span class="accent">VIP</span></h1>
+    </div>
+
+    <div class="content-wrapper">
+      <div class="vip-box">
+        <div class="gif-frame">
+          <img id="vip-gif" alt="VIP Combination" title="Click to copy link">
+        </div>
+        <div id="status">Rolling your VIP...</div>
+        <div class="controls" id="controls">
+          <button class="btn" id="roll-btn">Roll Again</button>
+          <button class="btn btn-secondary" id="download-btn">Download GIF</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="checker-stripe"></div>
+
+    <footer>
+      <div class="footer-logo">ADCIUM</div>
+      <p class="footer-text">adcium.com &nbsp;·&nbsp; all rights reserved</p>
+    </footer>
+
+  </div>
 
   <script type="module">
     import { GIFEncoder, quantize, applyPalette } from "https://cdn.jsdelivr.net/npm/gifenc@1.0.3/dist/gifenc.esm.js";
@@ -81,6 +315,13 @@
 
     const imgEl = document.getElementById("vip-gif");
     const statusEl = document.getElementById("status");
+    const controlsEl = document.getElementById("controls");
+    const rollBtn = document.getElementById("roll-btn");
+    const downloadBtn = document.getElementById("download-btn");
+
+    let currentShareUrl = "";
+    let currentGifUrl = "";
+    let currentFilename = "adcium-vip.gif";
 
     const roll = () => Math.floor(Math.random() * 10) + 1;
 
@@ -97,14 +338,14 @@
         img.src = encodeURIComponent(filename);
       });
 
-    async function init() {
-      const params = new URLSearchParams(window.location.search);
-      const v = parseParam(params.get("v")) ?? roll();
-      const i = parseParam(params.get("i")) ?? roll();
-      const p = parseParam(params.get("p")) ?? roll();
+    async function generateVip(v, i, p) {
+      rollBtn.disabled = true;
+      downloadBtn.disabled = true;
+      statusEl.textContent = "Rolling your VIP...";
 
-      const shareUrl = `${window.location.origin}${window.location.pathname}?v=${v}&i=${i}&p=${p}`;
-      window.history.replaceState({}, "", shareUrl);
+      currentShareUrl = `${window.location.origin}${window.location.pathname}?v=${v}&i=${i}&p=${p}`;
+      currentFilename = `adcium-vip-${v}-${i}-${p}.gif`;
+      window.history.replaceState({}, "", currentShareUrl);
 
       const spinFrames = [];
       for (let f = 0; f < 5; f++) {
@@ -151,22 +392,54 @@
 
       gif.finish();
 
-      const blob = new Blob([gif.bytes()], { type: "image/gif" });
-      imgEl.src = URL.createObjectURL(blob);
-      imgEl.style.display = "block";
-      statusEl.textContent = "Click the GIF to copy your link";
+      if (currentGifUrl) {
+        URL.revokeObjectURL(currentGifUrl);
+      }
 
-      imgEl.addEventListener("click", async () => {
-        await navigator.clipboard.writeText(shareUrl);
-        statusEl.textContent = "Link copied!";
-        setTimeout(() => {
-          statusEl.textContent = "Click the GIF to copy your link";
-        }, 2000);
-      });
+      const blob = new Blob([gif.bytes()], { type: "image/gif" });
+      currentGifUrl = URL.createObjectURL(blob);
+      imgEl.src = currentGifUrl;
+      imgEl.style.display = "block";
+      controlsEl.style.display = "flex";
+      statusEl.textContent = "Click the GIF to copy your link";
+      rollBtn.disabled = false;
+      downloadBtn.disabled = false;
     }
 
-    init().catch((err) => {
+    imgEl.addEventListener("click", async () => {
+      if (!currentShareUrl) return;
+      await navigator.clipboard.writeText(currentShareUrl);
+      statusEl.textContent = "Link copied!";
+      setTimeout(() => {
+        statusEl.textContent = "Click the GIF to copy your link";
+      }, 2000);
+    });
+
+    rollBtn.addEventListener("click", () => {
+      generateVip(roll(), roll(), roll()).catch((err) => {
+        statusEl.textContent = `Failed to load image: ${err.message}`;
+        rollBtn.disabled = false;
+      });
+    });
+
+    downloadBtn.addEventListener("click", () => {
+      if (!currentGifUrl) return;
+      const a = document.createElement("a");
+      a.href = currentGifUrl;
+      a.download = currentFilename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    });
+
+    const params = new URLSearchParams(window.location.search);
+    const initialV = parseParam(params.get("v")) ?? roll();
+    const initialI = parseParam(params.get("i")) ?? roll();
+    const initialP = parseParam(params.get("p")) ?? roll();
+
+    generateVip(initialV, initialI, initialP).catch((err) => {
       statusEl.textContent = `Failed to load image: ${err.message}`;
+      rollBtn.disabled = false;
     });
   </script>
 </body>
